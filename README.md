@@ -1,5 +1,7 @@
 # pi-learn-windows
 
+[![learn：作者的 AI 学习系统（点击看原视频）](assets/thumbnail.png)](https://www.youtube.com/watch?v=kzcI5F4tGiU)
+
 一套 [pi](https://github.com/earendil-works/pi) 教学系统的**工作区配置**，适用于 Windows。
 
 本仓库是一份 `.pi` 目录：教学法写在 skill 里，另有几个扩展和三个子 agent 定义。它能让你把 pi 当成一个"会先摸你的底、再按依赖顺序讲"的私人教师。
