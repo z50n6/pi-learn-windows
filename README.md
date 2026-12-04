@@ -149,12 +149,3 @@ tmux new -A -s learn "pi"
 中途可以打断：「跳过摸底」「别提问，陈述式讲」「太浅了」。
 
 teach 的 description 是"任何解释场景都触发"，所以在这个目录里问任何技术问题都会被当成一节课。
-
----
-
-## 已知限制
-
-- **没验证过的部分**：两个 maker 的完整闭环（子 agent 写图 → 渲染 → 自己看图 → 发布到 `viz/`）只验证了底层渲染命令，端到端流程、tmux 分屏布局（`even-horizontal`）、`/md-log` 写盘、弹窗交互都还没在实际 TUI 里跑过。
-- **终端宽度**：pi 内联渲染 mermaid 时，宽度不够会降级成源码并提示 `needs N columns`。tmux 分屏后宽度减半，容易触发。图仍写入 `.md`，Obsidian 里正常渲染。
-- **上游跟进**：本仓库是快照，不含上游的 git 历史。要跟进上游更新，需手工对比 <https://github.com/amosblomqvist/learn> 的后续提交。
-- **`visual-tools` 依赖较重**：`mermaid-cli` + puppeteer 约 190 个包。如果你只用教学部分（讲解 + quiz + 依赖图），可以删掉 `extensions/visual-tools/`、两个 maker agent 和 `skills/visualize/`，teach 的依赖图是主会话直接写 mermaid 代码块，不依赖它们。
