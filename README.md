@@ -49,8 +49,8 @@
 |---|---|---|
 | `extensions/visual-tools/tools/_common.ts` | `PATH` 拼接改用 `path.delimiter`；`EXTRA_PATH` 只在 macOS 生效；`CHROME_CANDIDATES` 增加 Windows 版 Chrome 路径 | 上游用 `:` 拼 PATH，在 Windows 上会把 PATH 拼坏；作者只写了 macOS 的 Chrome 路径 |
 | `extensions/visual-tools/tools/mermaid_tools.ts` | 渲染改为 `node <mermaid-cli>/src/cli.js` | `node_modules/.bin/mmdc` 在 Windows 上是 `.cmd`，Node 无法直接 spawn |
-| `extensions/visual-tools/package.json` | 删除 `devDependencies` 里写死的 macOS `file:` 路径 | 上游指向作者本机 `~/.nvm/...`，`npm install` 会直接报 `EMISSINGTARGET` |
-| `extensions/visual-tools/package-lock.json` | 按上面的 `package.json` 重新生成 | 原 lock 同样含上述路径 |
+| `extensions/visual-tools/package.json` | 删除 `devDependencies`（其中含写死的 macOS `file:` 路径）；把宿主包改为可选 peer | 上游指向作者本机 `~/.nvm/...`，`npm install` 会直接报 `EMISSINGTARGET`；同时避免 npm 7+ 把 `@earendil-works/pi-coding-agent` 从 registry 装成实体副本，那会绕过 pi 的模块映射、产生重复类 |
+| `extensions/visual-tools/package-lock.json` | 以上游 lock 为基准，只摘掉 `devDependencies` 和随之失效的 3 个条目 | 其余 196 个包的版本全部保持上游锁定值（上游 199），不重新解析、不升级 |
 | `agents/researcher.md` | `tools:` 里 `web_fetch` → `fetch_content`，并删掉 `model:` 行 | 本机 web 工具来自 `pi-web-access`，工具名是 `fetch_content`；`openrouter/z-ai/glm-5.3` 本机不可用 |
 | `agents/mermaid-maker.md`、`agents/svg-maker.md` | 删掉 `model:` 行 | `anthropic/claude-sonnet-5` 本机不可用，改为跟随会话模型 |
 | `.gitignore` | 新增忽略 `/git/`、`/npm/` | 这两个是 pi 安装包产生的缓存目录，不该入库 |
@@ -106,7 +106,6 @@ scoop shim add bash "C:\Users\<你>\scoop\apps\git\current\bin\bash.exe"
 cd .pi\extensions\visual-tools
 $env:PUPPETEER_SKIP_DOWNLOAD='1'
 npm install
-
 # 3. 可选：SVG 渲染优先用 rsvg-convert，没有则回退 ImageMagick 的 magick
 scoop install imagemagick
 ```
