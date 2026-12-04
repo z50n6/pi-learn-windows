@@ -84,31 +84,71 @@
 
 ---
 
-## 依赖
+## 依赖与环境
 
-必需：
-
-| 依赖 | 说明 |
-|---|---|
-| [pi](https://github.com/earendil-works/pi) | 本配置的宿主 |
-| [pi-interactive-subagents](https://github.com/amosblomqvist/pi-interactive-subagents) | 子 agent 实现，`settings.json` 已声明，pi 启动时自动安装 |
-| `tmux` | 子 agent 在 tmux 分屏里跑。未安装时 `subagent` 会直接抛错 |
-| `bash` | 子 agent 的启动脚本是 `.sh`，由 `bash` 执行 |
-| Chrome | Mermaid 渲染需要（`mermaid-cli` 用 puppeteer 驱动本机 Chrome） |
-
-Windows 上额外需要的准备：
+先用四条命令自检，全部有输出再往下走：
 
 ```powershell
-# 1. bash 进入 PATH（git 自带的那份即可）
-scoop shim add bash "C:\Users\<你>\scoop\apps\git\current\bin\bash.exe"
+pi --version
+node -v
+tmux -V
+bash --version
+```
 
-# 2. 装 visual-tools 的输出依赖（Chromium 下载可跳过，用本机 Chrome）
+### 必需
+
+| 依赖 | 版本要求 | 为什么需要 | 缺失时的表现 |
+|---|---|---|---|
+| [pi](https://github.com/earendil-works/pi) | 最新稳定版 | 本配置的宿主，负责加载 `.pi` 下的 skill / 扩展 / agent | 什么都跑不了 |
+| Node.js | ≥ 22.12（锁文件里 `puppeteer 25.3.0` 的下限） | 运行 pi 自身、扩展，以及 Mermaid 渲染 | 渲染图片时抛 engine 错误 |
+| `tmux` | 任意版本 | 子 agent 在 tmux 分屏里跑；文件 `pi-extension/subagents/tmux.ts` 会检查 `$TMUX` | `subagent` 直接抛 `tmux is required for subagents` |
+| `bash` | 任意版本（Git for Windows 自带即可） | 子 agent 的启动脚本是 `.sh`，由 `bash` 执行 | pane 里报「术语 'bash' 不是 cmdlet」 |
+| Chrome | 本机安装即可 | `mermaid-cli` 通过 puppeteer 驱动本机 Chrome 截图 | Mermaid 渲染失败 |
+| [pi-interactive-subagents](https://github.com/amosblomqvist/pi-interactive-subagents) | 由 `settings.json` 声明 | 子 agent 实现（`subagent` / `subagents_list` / `subagent_message`） | 没有这三个工具，`researcher` 与两个 maker 都无法调用 |
+| 一个提供 web 工具集的扩展 | 例如 `pi-web-access` | `researcher` 靠 `web_search` / `fetch_content` 查资料；`extensions/web-tools-bridge.ts` 把它映射给子进程 | `researcher` 能启动但不会上网，等于废掉 |
+
+### 可选
+
+| 依赖 | 作用 |
+|---|---|
+| ImageMagick（`magick`） | `svg-maker` 的渲染回退。装了 `rsvg-convert` 时优先用它 |
+| Obsidian | 打开 `md-log` 生成的 `.md`，看 LaTeX 公式和 mermaid 真图 |
+
+### Windows 一次性准备
+
+```powershell
+# 1. bash 进 PATH（Git for Windows 自带的那份）
+scoop shim add bash "$env:USERPROFILE\scoop\apps\git\current\bin\bash.exe"
+# 或手动把 C:\Program Files\Git\bin 加入 PATH
+
+# 2. tmux（Windows 上用 psmux 移植版）
+scoop install psmux
+
+# 3. visual-tools 的渲染依赖（跳过 Chromium 下载，复用本机 Chrome）
 cd .pi\extensions\visual-tools
 $env:PUPPETEER_SKIP_DOWNLOAD='1'
 npm install
-# 3. 可选：SVG 渲染优先用 rsvg-convert，没有则回退 ImageMagick 的 magick
+
+# 4. 可选：SVG 渲染的 ImageMagick 回退
 scoop install imagemagick
 ```
+
+Chrome 路径不需要配置，代码会自动在这些位置查找：
+
+```
+%PROGRAMFILES%\Google\Chrome\Application\chrome.exe
+%PROGRAMFILES(X86)%\Google\Chrome\Application\chrome.exe
+%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe
+```
+
+### 装完怎么确认能用
+
+| 检查项 | 期望结果 |
+|---|---|
+| `pi -p -a "list your tools"` | 工具列表里出现 `quiz`、`ask_user_question`、`subagent`、`subagents_list`、`subagent_message` |
+| 让 agent 调一次 `subagents_list` | 列出 `researcher`、`mermaid-maker`、`svg-maker` 三个 project agent |
+| `bash --version`、`tmux -V` | 都有版本输出 |
+| `ls .pi\extensions\visual-tools\node_modules\@mermaid-js` | 目录存在 |
 
 ---
 
