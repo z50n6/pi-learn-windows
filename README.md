@@ -105,7 +105,7 @@ bash --version
 | `bash` | 任意版本（Git for Windows 自带即可） | 子 agent 的启动脚本是 `.sh`，由 `bash` 执行 | pane 里报「术语 'bash' 不是 cmdlet」 |
 | Chrome | 本机安装即可 | `mermaid-cli` 通过 puppeteer 驱动本机 Chrome 截图 | Mermaid 渲染失败 |
 | [pi-interactive-subagents](https://github.com/amosblomqvist/pi-interactive-subagents) | 由 `settings.json` 声明 | 子 agent 实现（`subagent` / `subagents_list` / `subagent_message`） | 没有这三个工具，`researcher` 与两个 maker 都无法调用 |
-| 一个提供 web 工具集的扩展 | 例如 `pi-web-access` | `researcher` 靠 `web_search` / `fetch_content` 查资料；`extensions/web-tools-bridge.ts` 把它映射给子进程 | `researcher` 能启动但不会上网，等于废掉 |
+| 一个提供 web 工具集的扩展 | 任意能提供 `web_search` 与全文抓取工具的扩展；本仓库默认适配 `pi-web-access` | `researcher` 靠 `web_search` / `fetch_content` 查资料；`extensions/web-tools-bridge.ts` 把它映射给子进程 | `researcher` 能启动但不会上网，等于废掉 |
 
 ### 可选
 
@@ -140,6 +140,24 @@ Chrome 路径不需要配置，代码会自动在这些位置查找：
 %PROGRAMFILES(X86)%\Google\Chrome\Application\chrome.exe
 %LOCALAPPDATA%\Google\Chrome\Application\chrome.exe
 ```
+
+### 关于 web 工具的来源（容易误会的一点）
+
+上游 `learn` 仓库**本身不包含任何 web 工具**。它只在 `agents/researcher.md` 里声明 `tools: web_search, web_fetch`，然后由 `pi-interactive-subagents` 把这几个名字解析到写死的路径：
+
+```
+web_search → ~/.pi/agent/extensions/web-search/index.ts
+web_fetch  → ~/.pi/agent/extensions/web-fetch/index.ts
+```
+
+这两个扩展来自作者的另一个仓库 [pi-config](https://github.com/amosblomqvist/pi-config)，上游默认假设你全局已经装了它们。
+
+本仓库换成复用 `pi-web-access`（工具名是 `web_search` 和 `fetch_content`），所以多了一步：
+
+- `extensions/web-tools-bridge.ts` 把 `web_search` / `fetch_content` / `source_check` / `get_search_content` 映射到 `pi-web-access` 的入口文件
+- `agents/researcher.md` 里的 `web_fetch` 改写为 `fetch_content`（frontmatter 与正文各一处）
+
+能力上没有缺失（`fetch_content` 比原 `web_fetch` 功能更多），只是工具名不同。如果你想改用作者原生的那两个扩展，需要把 `pi-config` 的 `extensions/web-search`、`extensions/web-fetch` 放进来，并在本项目里屏蔽 `pi-web-access`（否则两者都注册 `web_search`，pi 会直接报错）。
 
 ### 装完怎么确认能用
 
