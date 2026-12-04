@@ -208,3 +208,50 @@ tmux new -A -s learn "pi"
 中途可以打断：「跳过摸底」「别提问，陈述式讲」「太浅了」。
 
 teach 的 description 是"任何解释场景都触发"，所以在这个目录里问任何技术问题都会被当成一节课。
+
+---
+
+## 键位速查
+
+### 先记住一条规则：焦点在哪，键就给谁
+
+当底部出现 `↑↓ navigate` / `Enter to select` / `Esc to cancel` 这类提示时，说明有一个面板（quiz、ask-user-question、`/settings`、模型选择器）正在拿着键盘焦点。这时的方向键、PageUp、PageDown 都在操作那个面板，**不会滚动正文**。
+
+按 `Esc` 关掉面板，焦点就还给正文，翻页键立刻恢复。
+
+### 滚动正文（fullscreen 模式）
+
+| 操作 | 按键 |
+|---|---|
+| 向上 / 向下翻一页 | `PageUp` / `PageDown` |
+| 回到开头 / 回到末尾并跟随新输出 | `ctrl+home` / `ctrl+end` |
+| 上一条 / 下一条提问 | `ctrl+up` / `ctrl+down` |
+| 搜索正文 | `ctrl+f`，`Enter` 下一个，`Esc` 关闭 |
+| 展开 / 折叠工具输出 | `ctrl+o` |
+
+`ctrl+home`、`ctrl+end` 不受上面的焦点规则影响，面板开着也能用。
+
+### 答题（quiz 与 ask-user-question）
+
+| 操作 | quiz | ask-user-question |
+|---|---|---|
+| 上下选 | `↑` `↓` | `↑` `↓` |
+| 提交 | `Enter` | `Enter` |
+| 多选勾选 | `Space` | `Space` |
+| 写备注 | `Tab` 进备注栏 | 同左 |
+| 备注栏内换行 | `ctrl+j` | `ctrl+j` |
+| 备注栏回到选项 | `Enter` | `Enter` |
+| 取消 | `Esc` | `Esc` |
+
+quiz 每题会自动多一个 `I don't know` 选项，选它不算答错，而是告诉 agent 这里确实有空白。
+
+### tmux
+
+| 操作 | 按键 |
+|---|---|
+| 脱离（pi 继续跑） | `ctrl+b` 然后 `d` |
+| 回来 | `tmux attach -t learn` |
+| 当前 pane 临时最大化 / 恢复 | `ctrl+b` 然后 `z` |
+| 复制模式（只能翻 pi 启动之前的输出） | `ctrl+b` 然后 `[` |
+
+pi 在 fullscreen 模式下使用终端的备用屏幕，正文不在 tmux 的历史缓冲里，所以 `ctrl+b [` 翻不到 pi 的内容，翻正文请用上面的 PageUp / `ctrl+home`。
