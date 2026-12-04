@@ -1,0 +1,22 @@
+# OS junk
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# pi 包安装缓存（由 settings.json 声明，pi 启动时自动安装）
+/git/
+/npm/
+
+# Environment
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Runtime state
+.memory/
+*.log
